@@ -187,12 +187,16 @@ EXECUTE FUNCTION update_good_sum_mart();
 ```sql
 -- (0) Исходное состояние
 SELECT * FROM good_sum_mart ORDER BY sls_name;
+```
 
+```sql
          sls_name         | sls_cnt | sls_qty |   sls_sum
 --------------------------+---------+---------+--------------
  Автомобиль Ferrari FXX K |       1 |       1 | 185000000.01
  Спички хозайственные     |       3 |     131 |        65.50
+```
 
+```sql
 -- (1) Новый товар goods + новая продажа sales
 INSERT INTO goods (goods_id, good_name, good_price) VALUES (3, 'Хлеб Бородинский', 55.00);
 -- Добавляем продажу спичек (20 шт.) и 2 продажи хлеба (2 шт. и 3 шт.)
@@ -200,13 +204,17 @@ INSERT INTO sales (good_id, sales_qty) VALUES (1, 20), (3, 2), (3, 3);
 
 -- Проверка
 SELECT * FROM good_sum_mart ORDER BY sls_name;
+```
 
+```sql
          sls_name         | sls_cnt | sls_qty |   sls_sum
 --------------------------+---------+---------+--------------
  Автомобиль Ferrari FXX K |       1 |       1 | 185000000.01
  Спички хозайственные     |       4 |     151 |        75.50
  Хлеб Бородинский         |       2 |       5 |       275.00
+```
 
+```sql
 -- (2) Исправление ошибок в существующей продаже sales
 -- Изменяем количество в последней продаже хлеба (было 3 шт., стало 10 шт.)
 UPDATE sales 
@@ -215,12 +223,15 @@ WHERE sales_id = (SELECT max(sales_id) FROM sales WHERE good_id = 3);
 
 -- Проверка
 SELECT * FROM good_sum_mart WHERE sls_name = 'Хлеб Бородинский';
+```
 
+```sql
      sls_name     | sls_cnt | sls_qty | sls_sum
 ------------------+---------+---------+---------
  Хлеб Бородинский |       2 |      12 |  660.00
+```
 
-
+```sql
 -- (3) Исправление ошибок в существующей продаже sales
 -- ошибочно пробили Ferrari (sales_id = 4), меняем товар на Хлеб (good_id = 3)
 UPDATE sales 
@@ -229,19 +240,25 @@ WHERE sales_id = 4;
 
 -- Проверка
 SELECT * FROM good_sum_mart ORDER BY sls_name;
+```
 
+```sql
        sls_name       | sls_cnt | sls_qty | sls_sum
 ----------------------+---------+---------+---------
  Спички хозайственные |       4 |     151 |   75.50
  Хлеб Бородинский     |       3 |      13 |  715.00
+```
 
+```sql
 -- (4) удаление продажи 
 -- отмена продажи 10 коробок по 5 рублей
 DELETE FROM sales WHERE sales_id = 1;
 
 -- Проверка
 SELECT * FROM good_sum_mart WHERE sls_name = 'Спички хозайственные';
+```
 
+```sql
        sls_name       | sls_cnt | sls_qty | sls_sum
 ----------------------+---------+---------+---------
  Спички хозайственные |       3 |     141 |   70.50
