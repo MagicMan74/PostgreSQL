@@ -61,6 +61,13 @@ CREATE TABLE good_sum_mart
 проведем тестовую выборку из отчета
 
 ```sql
+SELECT G.good_name, sum(G.good_price * S.sales_qty)
+FROM goods G
+INNER JOIN sales S ON S.good_id = G.goods_id
+GROUP BY G.good_name;
+```
+
+```sql
         good_name         |     sum
 --------------------------+--------------
  Автомобиль Ferrari FXX K | 185000000.01
@@ -85,7 +92,7 @@ GROUP BY G.good_name;
 --------------------------+---------+---------+--------------
  Автомобиль Ferrari FXX K |       1 |       1 | 185000000.01
  Спички хозайственные     |       3 |     131 |        65.50
-```sql
+```
 
 Создадим витрину под расширенный отчет
 
@@ -253,16 +260,23 @@ INSERT INTO sales (good_id, sales_qty) VALUES (1, 10);
 
 -- Проверка Отчета 
 SELECT sls_name, sls_cnt, sls_qty, sls_sum FROM good_sum_mart;
+```
+
+```sql
        sls_name       | sls_cnt | sls_qty | sls_sum
 ----------------------+---------+---------+---------
  Хлеб Бородинский     |       3 |      13 |  715.00
  Спички хозайственные |       3 |     141 |   70.50
+```
 
+```sql
 -- Проверка Витрины 
 SELECT G.good_name, count(*), sum(S.sales_qty), sum(G.good_price * S.sales_qty)
 FROM goods G INNER JOIN sales S ON S.good_id = G.goods_id
 GROUP BY G.good_name;
+```
 
+```sql
       good_name       | count | sum |  sum
 ----------------------+-------+-----+--------
  Хлеб Бородинский     |     3 |  13 | 715.00
