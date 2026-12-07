@@ -81,7 +81,7 @@ GROUP BY G.good_name;
 Расширим Отчет и Витрину, немного усложнив себе задачу, но сделаем дополнительную платфору под новые требования.
 
 ```sql
-SELECT G.good_name sls_name, sum(1) sls_cnt, sum(S.sales_qty) sls_qty, sum(G.good_price * S.sales_qty) sls_sum FROM
+SELECT G.good_name sls_name, sum(1) sls_cnt, sum(S.sales_qty) sls_qty, sum(G.good_price * S.sales_qty) sls_sum 
 FROM goods G	
 INNER JOIN sales S ON S.good_id = G.goods_id
 GROUP BY G.good_name;
@@ -98,7 +98,7 @@ GROUP BY G.good_name;
 
 ```sql
 DROP TABLE IF EXISTS good_sum_mart;
-REATE TABLE good_sum_mart
+CREATE TABLE good_sum_mart
 (
     sls_name varchar(63) NOT NULL,  -- товар
     sls_cnt  numeric(10) NOT NULL,  -- количество продаж
