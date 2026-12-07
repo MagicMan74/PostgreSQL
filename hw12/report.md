@@ -276,18 +276,6 @@ UPDATE goods SET good_price = 2.00 WHERE goods_id = 1;
 INSERT INTO sales (good_id, sales_qty) VALUES (1, 10);
 
 -- Проверка Отчета 
-SELECT sls_name, sls_cnt, sls_qty, sls_sum FROM good_sum_mart;
-```
-
-```sql
-       sls_name       | sls_cnt | sls_qty | sls_sum
-----------------------+---------+---------+---------
- Хлеб Бородинский     |       3 |      13 |  715.00
- Спички хозайственные |       3 |     141 |   70.50
-```
-
-```sql
--- Проверка Витрины 
 SELECT G.good_name, count(*), sum(S.sales_qty), sum(G.good_price * S.sales_qty)
 FROM goods G INNER JOIN sales S ON S.good_id = G.goods_id
 GROUP BY G.good_name;
@@ -297,7 +285,19 @@ GROUP BY G.good_name;
       good_name       | count | sum |  sum
 ----------------------+-------+-----+--------
  Хлеб Бородинский     |     3 |  13 | 715.00
- Спички хозайственные |     3 | 141 | 282.00
+ Спички хозайственные |     4 | 151 | 302.00
+```
+
+```sql
+-- Проверка Витрины 
+SELECT sls_name, sls_cnt, sls_qty, sls_sum FROM good_sum_mart;
+```
+
+```sql
+       sls_name       | sls_cnt | sls_qty | sls_sum
+----------------------+---------+---------+---------
+ Хлеб Бородинский     |       3 |      13 |  715.00
+ Спички хозайственные |       4 |     151 |   90.50
 ```
 
 Видим расхождение в цене товара.
