@@ -69,20 +69,17 @@ sudo -i -u postgres
 mkdir -p /var/lib/postgresql/backups
 ```
 
-#4. Бэкап через COPY
+## 4. Бэкап через COPY
 
 вернемся в терминал psql и выгрузим таблицу
 
-```bash
-psql
-```
 ```sql
 \c test_db
 -- Выгрузка данных из table1 в CSV с заголовками
 \copy my_schema.table1 TO '/var/lib/postgresql/backups/table1.csv' WITH (FORMAT csv, HEADER true);
 ```
 
-#5. Восстановление из COPY
+## 5. Восстановление из COPY
 
 ```sql
 -- Загрузка данных из CSV в table2
@@ -107,7 +104,7 @@ SELECT * FROM my_schema.table2 LIMIT 5;
   5 | Item 5 | 2026-12-16 16:25:20.177574
 ```
 
-#6. Бэкап через pg_dump: создать кастомный сжатый дамп (-Fc) только схемы my_schema.
+## 6. Бэкап через pg_dump: создать кастомный сжатый дамп (-Fc) только схемы my_schema.
 
 Вернемся в bash под пользователем postgres и сделайте дамп схемы my_schema.
  -d test_db - укажим исходную базу данных,
@@ -119,7 +116,7 @@ SELECT * FROM my_schema.table2 LIMIT 5;
 pg_dump -d test_db -n my_schema -Fc -f /var/lib/postgresql/backups/my_schema.dump
 ```
 
-#7. Восстановление через pg_restore: В новую БД restored_db восстановить только table2 из дампа.
+## 7. Восстановление через pg_restore: В новую БД restored_db восстановить только table2 из дампа.
 
 Работы по востановлению данных удобней вести напрямую из bash.
 
