@@ -17,6 +17,7 @@
 
 ## 1. В БД test_db создать схему my_schema и две одинаковые таблицы (table1, table2).
 
+Воспользуемся наработками прошлых Домашних работ, запустим ранее установленный WSL c Ubuntu.
 Выполним SQL-запросы для создания базы, схемы, таблиц.
 ```sql
 -- Создаем БД и переключаемся в нее
@@ -63,7 +64,7 @@ SELECT count(*) FROM my_schema.table1;
 ## 3. Создать каталог /var/lib/postgresql/backups/ под пользователем postgres.
 
 Переключимся на системного пользователя postgres и
-создим директорию для хранения дампов.
+создадим директорию для хранения дампов.
 ```bash
 sudo -i -u postgres
 mkdir -p /var/lib/postgresql/backups
@@ -106,11 +107,11 @@ SELECT * FROM my_schema.table2 LIMIT 5;
 
 ## 6. Бэкап через pg_dump: создать кастомный сжатый дамп (-Fc) только схемы my_schema.
 
-Вернемся в bash под пользователем postgres и сделайте дамп схемы my_schema.
- -d test_db - укажим исходную базу данных,
+Вернемся в bash под пользователем postgres и сделаем дамп схемы my_schema.
+ -d test_db - укажем исходную базу данных,
  -n my_schema — укажем схему, 
  -Fc - выберем кастомный формат архива со сжатием по умолчанию,
- -f - укажим путь к выходному файлу.
+ -f - укажем путь к выходному файлу.
 
 ```bash
 pg_dump -d test_db -n my_schema -Fc -f /var/lib/postgresql/backups/my_schema.dump
@@ -118,19 +119,19 @@ pg_dump -d test_db -n my_schema -Fc -f /var/lib/postgresql/backups/my_schema.dum
 
 ## 7. Восстановление через pg_restore: В новую БД restored_db восстановить только table2 из дампа.
 
-Работы по востановлению данных удобней вести напрямую из bash.
+Работы по восстановлению данных удобней вести напрямую из bash.
 
 ```bash
--- Создаем целевую БД и переключаемся в нее
+# Создаем целевую БД и переключаемся в нее
 psql -c "CREATE DATABASE restored_db;"
 
--- Создаем схему
+# Создаем схему
 psql -d restored_db -c "CREATE SCHEMA my_schema;"
 
--- Восстановим только table2 из дампа
+# Восстановим только table2 из дампа
 pg_restore -d restored_db -n my_schema -t table2 /var/lib/postgresql/backups/my_schema.dump
 
--- Проверим, что в restored_db появилась только table2 с данными, а table1 отсутствует
+# Проверим, что в restored_db появилась только table2 с данными, а table1 отсутствует
 psql -d restored_db -c "\dt my_schema.*"
 ```
 
@@ -142,7 +143,7 @@ psql -d restored_db -c "\dt my_schema.*"
 ```
 
 ```bash
--- Проверим наполнение таблицы
+# Проверим наполнение таблицы
 psql -d restored_db -c "SELECT count(*) FROM my_schema.table2;"
 ```
 
