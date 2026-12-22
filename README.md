@@ -2,7 +2,7 @@
 
 | № | Тема | Ссылка |
 | :-: | :--- | :--- |
-| 1 | PostgreSQL в Docker: внешний доступ и сохранность данных | [hw01](https://github.com/MagicMan74/PostgreSQL/tree/main/hw01) |
+| 1 | PostgreSQL в Docker: внешний доступ и сохранность данных | [hw01](https://github.com/MagicMan74/PostgreSQL/tree/main/hw01/report.md) |
 | 2 | Перенос данных PostgreSQL | [hw02](https://github.com/MagicMan74/PostgreSQL/tree/main/hw02) |
 | 3 | Доступы и схемы | [hw03](https://github.com/MagicMan74/PostgreSQL/tree/main/hw03) |
 | 4 | Pgbench: базовый тюнинг | [hw04](https://github.com/MagicMan74/PostgreSQL/tree/main/hw04) |
