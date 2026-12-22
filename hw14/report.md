@@ -75,8 +75,9 @@ sed -i 's/^#*port = [0-9]*/port = 5442/' /etc/postgresql/*/main/postgresql.conf 
 sed -i 's/^#*port = [0-9]*/port = 5443/' /etc/postgresql/*/main/postgresql.conf && service postgresql restart
 ```
 
-проверим запуск PG (для каждой ВМ)
+перезапустим и проверим статус PG (для каждой ВМ)
 ```bash
+sudo pg_ctlcluster 17 main restart
 pg_lsclusters
 ```
 
@@ -104,9 +105,19 @@ CREATE USER repuser WITH REPLICATION LOGIN PASSWORD 'StrongPassword123';
 CREATE DATABASE cluster_db;
 ```
 
-Пропишии wal_level = logical в postgresql.conf на ВМ1 и ВМ2, чтобы подписка со стороны ВМ1 тоже сработала:
+Пропишим wal_level = logical в postgresql.conf на ВМ1 и ВМ2, чтобы подписка со стороны ВМ1 тоже сработала
 ```bash
 sed -i 's/^#*wal_level = .*/wal_level = logical/' /etc/postgresql/*/main/postgresql.conf
+```
+
+Разрешим подключения пользователя repuser по 127.0.0.1 в pg_hba.conf (на ВМ1 и ВМ2) и перечитаем конфигурацию
+```bash
+host    cluster_db      repuser         127.0.0.1/32            scram-sha-256
+host    replication     repuser         127.0.0.1/32            scram-sha-256
+```
+
+```bash
+service postgresql reload
 ```
 
 ## Архитектура
@@ -194,7 +205,7 @@ CONNECTION 'host=127.0.0.1 port=5442 dbname=cluster_db user=repuser password=Str
 PUBLICATION pub_vm2_test2;
 ```
 
-Шаг 4. Настройка ВМ3 (Узел агрегации и бэкапов)
+## Шаг 4. Настройка ВМ3 (Узел агрегации и бэкапов)
 ```sql
 --ВМ3
 \c cluster_db
@@ -225,9 +236,11 @@ PUBLICATION pub_vm1_test;
 CREATE SUBSCRIPTION sub_vm3_from_vm2
 CONNECTION 'host=127.0.0.1 port=5442 dbname=cluster_db user=repuser password=StrongPassword123'
 PUBLICATION pub_vm2_test2;
+```
 
--- Пример резервного копирование на ВМ3 через снятие дампа агрегированных данных 
-pg_dump -U postgres -Fc cluster_db > /var/lib/postgresql/backups/cluster_backup.dump
+Пример резервного копирования на ВМ3 через снятие дампа агрегированных данных 
+```bash
+pg_dump -p 5443 -U postgres -Fc cluster_db > /var/lib/postgresql/backups/cluster_backup.dump
 ```
 
 ## Проверка работы системы
@@ -254,8 +267,7 @@ SELECT * FROM test2;
 
 ![](14_1.PNG)
 
-3. Контроль статуса репликации (полезно для отладки и отчета):
-На издателях (ВМ1, ВМ2):
+3. Контроль статуса репликации на издателях (ВМ1, ВМ2)
 ```sql
 -- На ВМ1
 SELECT * FROM pg_stat_replication;
