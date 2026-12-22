@@ -46,7 +46,7 @@ wsl --import pg-vm1 C:\WSL_Cluster\vm1 C:\WSL_Cluster\base_pg.tar
 wsl --import pg-vm2 C:\WSL_Cluster\vm2 C:\WSL_Cluster\base_pg.tar
 wsl --import pg-vm3 C:\WSL_Cluster\vm3 C:\WSL_Cluster\base_pg.tar
 
-# Провери список созданных машин 
+# Проверим список созданных машин 
 wsl -l -v
   NAME      STATE           VERSION
 * Ubuntu    Stopped         2
@@ -111,8 +111,9 @@ sed -i 's/^#*wal_level = .*/wal_level = logical/' /etc/postgresql/*/main/postgre
 
 ## Архитектура
 Для реализации спланируем общую Архитектуру взаимодействия ВМ
-   
-   [ ВМ1 :5441 ]                       [ ВМ2 :5442 ]
+
+```ASCII
+  [ ВМ1 :5441 ]                       [ ВМ2 :5442 ]
   test  (Запись)  ==================> test  (Чтение)
   test2 (Чтение)  <================== test2 (Запись)
          |                                   |
@@ -123,7 +124,7 @@ sed -i 's/^#*wal_level = .*/wal_level = logical/' /etc/postgresql/*/main/postgre
                  [ ВМ3 :5443 (Backup) ]
                     test  (Чтение)
                     test2 (Чтение)
-
+```
 
 ## Шаг 1. Настройка ВМ1 
 
