@@ -115,7 +115,6 @@ sed -i 's/^#*wal_level = .*/wal_level = logical/' /etc/postgresql/*/main/postgre
    [ ВМ1 :5441 ]                       [ ВМ2 :5442 ]
   test  (Запись)  ==================> test  (Чтение)
   test2 (Чтение)  <================== test2 (Запись)
-
          |                                   |
          | репликация test                   | репликация test2
          |                                   |
