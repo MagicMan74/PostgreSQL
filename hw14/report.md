@@ -105,7 +105,7 @@ CREATE USER repuser WITH REPLICATION LOGIN PASSWORD 'StrongPassword123';
 CREATE DATABASE cluster_db;
 ```
 
-Пропишим wal_level = logical в postgresql.conf на ВМ1 и ВМ2, чтобы подписка со стороны ВМ1 тоже сработала
+Пропишем wal_level = logical в postgresql.conf на ВМ1 и ВМ2, чтобы подписка со стороны ВМ1 тоже сработала
 ```bash
 sed -i 's/^#*wal_level = .*/wal_level = logical/' /etc/postgresql/*/main/postgresql.conf
 ```
@@ -117,7 +117,7 @@ host    replication     repuser         127.0.0.1/32            scram-sha-256
 ```
 
 ```bash
-service postgresql reload
+service postgresql restart
 ```
 
 ## Архитектура
