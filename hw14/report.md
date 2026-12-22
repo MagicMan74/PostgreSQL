@@ -1,8 +1,7 @@
-Виды и устройство репликации в PostgreSQL // ДЗ 14
+# Виды и устройство репликации в PostgreSQL // ДЗ 14
 
-Цель:
-реализовать свой миникластер на трех виртуальных машинах;
-
+## Постановка 
+Цель: реализовать свой миникластер на трех виртуальных машинах;
 
 Описание/Пошаговая инструкция выполнения домашнего задания:
 1. Настройте ВМ1:
@@ -24,24 +23,22 @@
 Подпишите test на публикацию таблицы test с ВМ1
 Подпишите test2 на публикацию таблицы test2 с ВМ2
 Используйте этот узел для чтения объединённых данных и резервного копирования
-Проверьте работу системы:
 
+5.Проверьте работу системы:
 Выполните вставку в test на ВМ1 — убедитесь, что данные появились в test на ВМ2 и ВМ3
 Выполните вставку в test2 на ВМ2 — убедитесь, что данные появились в test2 на ВМ1 и ВМ3
 
+# Подготовительные работы
+так как работа предполагает наличие 3 Виртуальных Машин, а на практике данные работы ранее не выполнялись, 
+зафиксирую работы в данной задаче.
 
--------------
+запустим WSL с шаблонным PG, экспортируем эталон и импортируем 3 отдельных инстанса
 
-
-PS C:\Windows\system32> wsl -d Ubuntu
-Welcome to Ubuntu 26.04.1 LTS (GNU/Linux 5.10.16.3-microsoft-standard-WSL2 x86_64)
-
-powershell
+```powershell
 # Создаем рабочую директорию
 mkdir C:\WSL_Cluster
 
 # 1. Экспортируем эталон в tar-архив
-# wsl --export Ubuntu-24.04 C:\WSL_Cluster\base_pg.tar
 wsl --export Ubuntu C:\WSL_Cluster\base_pg.tar
 
 # 2. Импортируем как три отдельных инстанса (ВМ1, ВМ2, ВМ3)
@@ -49,6 +46,7 @@ wsl --import pg-vm1 C:\WSL_Cluster\vm1 C:\WSL_Cluster\base_pg.tar
 wsl --import pg-vm2 C:\WSL_Cluster\vm2 C:\WSL_Cluster\base_pg.tar
 wsl --import pg-vm3 C:\WSL_Cluster\vm3 C:\WSL_Cluster\base_pg.tar
 
+# Провери список созданных машин 
 wsl -l -v
   NAME      STATE           VERSION
 * Ubuntu    Stopped         2
@@ -56,45 +54,77 @@ wsl -l -v
   pg-vm3    Stopped         2
   pg-vm2    Stopped         2
 
+# запустим ВМ 1,2,3
+wsl -d pg-vm1 
+wsl -d pg-vm2 
+wsl -d pg-vm3
+```
 
-Пропишим включение systemd внутри каждой из трех ВМ:
+Пропишем включение systemd (для каждой ВМ)
+```bash
 echo -e "[boot]\nsystemd=true" > /etc/wsl.conf
+```
 
 Разведем по разным портам PG на виртуальных машинах
-
+```bash
 # VM1
 sed -i 's/^#*port = [0-9]*/port = 5441/' /etc/postgresql/*/main/postgresql.conf && service postgresql restart
-
 # VM2
 sed -i 's/^#*port = [0-9]*/port = 5442/' /etc/postgresql/*/main/postgresql.conf && service postgresql restart
-
 # VM3
 sed -i 's/^#*port = [0-9]*/port = 5443/' /etc/postgresql/*/main/postgresql.conf && service postgresql restart
+```
 
-
-
-
-# проверим запуск запуск 
+проверим запуск PG (для каждой ВМ)
+```bash
 pg_lsclusters
+```
 
+```bash
 Ver Cluster Port Status Owner    Data directory              Log file
 17  main    5441 online postgres /var/lib/postgresql/17/main /var/log/postgresql/postgresql-17-main.log
 
+Ver Cluster Port Status Owner    Data directory              Log file
 17  main    5442 online postgres /var/lib/postgresql/17/main /var/log/postgresql/postgresql-17-main.log
 
+Ver Cluster Port Status Owner    Data directory              Log file
 17  main    5443 online postgres /var/lib/postgresql/17/main /var/log/postgresql/postgresql-17-main.log
+```
 
+запустим терминалы (для каждой ВМ)
+```bash 
 sudo -u postgres psql -h localhost -p 5441
 sudo -u postgres psql -h localhost -p 5442
 sudo -u postgres psql -h localhost -p 5443
+```
 
-x3
+Создадим пользователя репликации и рабочую БД (для каждой ВМ)
+```sql
 CREATE USER repuser WITH REPLICATION LOGIN PASSWORD 'StrongPassword123';
 CREATE DATABASE cluster_db;
+```
 
-x3
-Пропишии wal_level = logical в postgresql.conf на ВМ1 (и заодно сделайте это на ВМ2, чтобы подписка со стороны ВМ1 тоже сработала):
+Пропишии wal_level = logical в postgresql.conf на ВМ1 и ВМ2, чтобы подписка со стороны ВМ1 тоже сработала:
+```bash
 sed -i 's/^#*wal_level = .*/wal_level = logical/' /etc/postgresql/*/main/postgresql.conf
+```
+
+## Архитектура
+Для реализации спланируем общую Архитектуру взаимодействия ВМ
+   
+   [ ВМ1 :5441 ]                       [ ВМ2 :5442 ]
+  test  (Запись)  ==================> test  (Чтение)
+  test2 (Чтение)  <================== test2 (Запись)
+
+         |                                   |
+         | репликация test                   | репликация test2
+         |                                   |
+         +---------------\   /---------------+
+                          v v
+                 [ ВМ3 :5443 (Backup) ]
+                    test  (Чтение)
+                    test2 (Чтение)
+
 
 ## Шаг 1. Настройка ВМ1 
 
